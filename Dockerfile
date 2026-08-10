@@ -1,4 +1,4 @@
-FROM node:26-alpine as builder
+FROM node:26-alpine AS builder
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci
@@ -7,7 +7,7 @@ COPY . .
 
 RUN npm run build
 
-FROM node:26-alpine as runner
+FROM node:26-alpine AS runner
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci --omit=dev
