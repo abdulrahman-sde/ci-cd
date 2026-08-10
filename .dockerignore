@@ -1,0 +1,28 @@
+# Exclude version control tracking
+.git
+.gitignore
+
+# Exclude large local dependency folders
+node_modules/
+vendor/
+venv/
+
+# Exclude sensitive secrets and environment files
+.env
+*.pem
+*.key
+
+# Exclude build output, logs, and cache
+dist/
+build/
+*.log
+.npm/
+__pycache__/
+
+# Exclude IDE local configurations
+.vscode/
+.idea/
+*.suo
+
+# Exclude the dockerignore file itself
+.dockerignore
