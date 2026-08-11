@@ -1,16 +1,27 @@
 name: Deploy
 
 on:
-    push:
-        branches: ["main"]
+  push:
+    branches: ["main"]
 jobs:
-    deploy:
-        runs-on: ubuntu-latest
-        steps:
-            - uses: actions/checkout@v4
-            - run: docker build -t abdulrahmansde/ci-cd .
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t abdulrahmansde/ci-cd .
 
-            - name: Login to Docker Hub
-              run: echo "${{ secrets.DOCKER_PASSWORD }}" | docker login -u "${{ secrets.DOCKER_USERNAME }}" --password-stdin
-            - name: Push Docker image
-              run: docker push abdulrahmansde/ci-cd:latest
+      - name: Login to Docker Hub
+        run: echo "${{ secrets.DOCKER_PASSWORD }}" | docker login -u "${{ secrets.DOCKER_USERNAME }}" --password-stdin
+      - name: Push Docker image
+        run: docker push abdulrahmansde/ci-cd:latest
+      - name: Deploy Via SSH
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SERVER_USERNAME }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          script: |
+            docker pull abdulrahmansde/ci-cd:latest
+            docker stop ci-cd || true
+            docker rm ci-cd || true
+            docker run -d --name ci-cd -p 80:3000 abdulrahmansde/ci-cd:latest
